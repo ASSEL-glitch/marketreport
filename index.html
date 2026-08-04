@@ -1,0 +1,803 @@
+<style>
+  #mz-app, #mz-app * { box-sizing: border-box; }
+  #mz-app {
+    --paper: #eeeade;
+    --paper-2: #e5e0d0;
+    --card: #f7f5ec;
+    --ink: #202b38;
+    --ink-soft: #4d5c6d;
+    --line: #cdc6ac;
+    --stamp: #9c3b2e;
+    --stamp-dark: #7c2e23;
+    --ledger: #3f6657;
+    --ledger-soft: #e4ece7;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    padding: 28px 20px 60px;
+    min-height: 100%;
+    line-height: 1.45;
+  }
+  #mz-app .mz-mast {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1180px;
+    margin: 0 auto 28px;
+    flex-wrap: wrap;
+  }
+  #mz-app .mz-title-block { max-width: 560px; }
+  #mz-app .mz-eyebrow {
+    font: 700 11px/1 "Courier New", monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--stamp);
+    margin: 0 0 8px;
+  }
+  #mz-app h1 {
+    font: 700 30px/1.15 Georgia, "Times New Roman", serif;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  #mz-app .mz-sub { color: var(--ink-soft); font-size: 14.5px; margin: 0; max-width: 52ch; }
+
+  /* live stamp preview - signature element */
+  #mz-app .mz-stamp {
+    border: 2px solid var(--stamp);
+    color: var(--stamp-dark);
+    border-radius: 3px;
+    padding: 12px 16px;
+    min-width: 250px;
+    transform: rotate(-2deg);
+    background: repeating-linear-gradient(135deg, rgba(156,59,46,0.04) 0 6px, transparent 6px 12px);
+    font-family: Georgia, serif;
+  }
+  #mz-app .mz-stamp b { display: block; font-size: 13px; letter-spacing: .08em; margin-bottom: 6px; }
+  #mz-app .mz-stamp div.mz-stamp-line { font-size: 12.5px; color: var(--ink); font-family: -apple-system, sans-serif; }
+  #mz-app .mz-stamp div.mz-stamp-line.muted { color: #8a8375; font-style: italic; }
+
+  #mz-app .mz-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    #mz-app .mz-shell { grid-template-columns: 1fr; }
+  }
+
+  #mz-app .mz-rail {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px;
+    position: sticky;
+    top: 16px;
+  }
+  #mz-app .mz-rail button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 11px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-family: inherit;
+  }
+  #mz-app .mz-rail button .mz-num {
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 12px;
+    width: 20px; height: 20px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    flex: none;
+    color: var(--ink-soft);
+  }
+  #mz-app .mz-rail button.active {
+    background: var(--paper-2);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  #mz-app .mz-rail button.active .mz-num {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  #mz-app .mz-rail button.done .mz-num { background: var(--ledger); border-color: var(--ledger); color: #fff; }
+  #mz-app .mz-rail hr { border: none; border-top: 1px solid var(--line); margin: 6px 4px; }
+
+  #mz-app .mz-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 26px 28px 22px;
+  }
+  #mz-app .mz-card h2 {
+    font: 700 19px Georgia, serif;
+    margin: 0 0 4px;
+  }
+  #mz-app .mz-card > .mz-step-hint {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin: 0 0 20px;
+  }
+
+  #mz-app .mz-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  #mz-app .mz-grid3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px 16px; }
+  @media (max-width: 600px) { #mz-app .mz-grid2, #mz-app .mz-grid3 { grid-template-columns: 1fr; } }
+
+  #mz-app label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+    letter-spacing: .01em;
+  }
+  #mz-app label .mz-hint { display: block; font-weight: 400; font-style: italic; color: #8d8672; font-size: 11px; margin-top: 2px; }
+  #mz-app .mz-field { margin-bottom: 14px; }
+  #mz-app input[type=text], #mz-app input[type=number], #mz-app textarea, #mz-app select {
+    width: 100%;
+    font: 14px/1.4 -apple-system, sans-serif;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink);
+  }
+  #mz-app input:focus, #mz-app textarea:focus, #mz-app select:focus {
+    outline: 2px solid var(--stamp);
+    outline-offset: 1px;
+    border-color: var(--stamp);
+  }
+  #mz-app textarea { resize: vertical; min-height: 70px; }
+  #mz-app .mz-mono { font-family: "Courier New", monospace; }
+
+  #mz-app .mz-btn {
+    font: 600 13.5px -apple-system, sans-serif;
+    padding: 10px 18px;
+    border-radius: 4px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+  #mz-app .mz-btn:hover { opacity: .92; }
+  #mz-app .mz-btn:disabled { opacity: .5; cursor: not-allowed; }
+  #mz-app .mz-btn.mz-btn-outline { background: transparent; color: var(--ink); border-color: var(--line); }
+  #mz-app .mz-btn.mz-btn-stamp { background: var(--stamp); border-color: var(--stamp); }
+  #mz-app .mz-btn.mz-btn-ledger { background: var(--ledger); border-color: var(--ledger); }
+  #mz-app .mz-btn.mz-btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+  #mz-app .mz-footer-nav {
+    display: flex; justify-content: space-between; margin-top: 22px;
+    max-width: 1180px; margin-left: auto; margin-right: auto;
+  }
+
+  #mz-app table.mz-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
+  #mz-app table.mz-table th, #mz-app table.mz-table td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  #mz-app table.mz-table th { background: var(--paper-2); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-soft); }
+  #mz-app table.mz-table input, #mz-app table.mz-table select { border: 1px solid transparent; background: transparent; padding: 3px 4px; font-size: 13px; }
+  #mz-app table.mz-table input:focus, #mz-app table.mz-table select:focus { background: #fff; border-color: var(--line); outline: none; }
+  #mz-app table.mz-table tr.excluded { opacity: .55; }
+  #mz-app .mz-row-actions { display: flex; gap: 6px; }
+  #mz-app .mz-icon-btn { background: none; border: none; cursor: pointer; color: var(--stamp); font-size: 14px; padding: 2px 5px; }
+
+  #mz-app .mz-dropzone {
+    border: 1.5px dashed var(--line);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+    background: #fbfaf5;
+    margin-bottom: 14px;
+  }
+  #mz-app .mz-dropzone input { margin-top: 8px; }
+  #mz-app .mz-status { font-size: 12.5px; margin-top: 8px; }
+  #mz-app .mz-status.busy { color: var(--ink-soft); }
+  #mz-app .mz-status.ok { color: var(--ledger); }
+  #mz-app .mz-status.err { color: var(--stamp-dark); }
+
+  #mz-app .mz-summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 6px 0 18px; }
+  @media (max-width: 700px) { #mz-app .mz-summary-grid { grid-template-columns: 1fr; } }
+  #mz-app .mz-summary-card { background: var(--ledger-soft); border: 1px solid var(--ledger); border-radius: 5px; padding: 12px 14px; }
+  #mz-app .mz-summary-card .mz-sc-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ledger); font-weight: 700; }
+  #mz-app .mz-summary-card .mz-sc-value { font: 700 20px "Courier New", monospace; color: var(--ink); margin-top: 4px; }
+  #mz-app .mz-empty { color: var(--ink-soft); font-size: 13px; font-style: italic; padding: 10px 0; }
+</style>
+
+<div id="mz-app">
+  <div class="mz-mast">
+    <div class="mz-title-block">
+      <p class="mz-eyebrow">Дело №МЗ · Конструктор документов</p>
+      <h1>Маркетинговое заключение</h1>
+      <p class="mz-sub">Соберите КП поставщиков и данные закупки — на выходе готовый .docx по установленному образцу.</p>
+    </div>
+    <div class="mz-stamp">
+      <b>«УТВЕРЖДАЮ»</b>
+      <div class="mz-stamp-line" id="mz-stamp-director">Директор ______ ______</div>
+      <div class="mz-stamp-line" id="mz-stamp-division">Объединение «______»</div>
+      <div class="mz-stamp-line muted">филиала АО «Казахтелеком»</div>
+      <div class="mz-stamp-line" id="mz-stamp-date">«___» __________ ____ г.</div>
+    </div>
+  </div>
+
+  <div class="mz-shell">
+    <nav class="mz-rail" id="mz-rail"></nav>
+    <div class="mz-card" id="mz-content"></div>
+  </div>
+
+  <div class="mz-footer-nav">
+    <button class="mz-btn mz-btn-outline" id="mz-prev">← Назад</button>
+    <button class="mz-btn" id="mz-next">Далее →</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var STEPS = [
+    { id: "basics", title: "Реквизиты" },
+    { id: "tech", title: "Техспецификация" },
+    { id: "offers", title: "Коммерческие предложения" },
+    { id: "mailing", title: "Рассылка поставщикам" },
+    { id: "mac", title: "МАЦ и заключение" },
+    { id: "done", title: "Скачать документ" }
+  ];
+
+  var state = {
+    step: 0,
+    filialDirectorPosition: "", filialDirectorName: "", divisionName: "", year: String(new Date().getFullYear()),
+    truName: "", truNameGenitive: "", truCode: "", quantity: "", quantityUnit: "шт", deliveryPlace: "",
+    techShortDesc: "", techPurpose: "", techMaterialReq: "", techTempRange: "", techSizes: "", techColor: "", techStandard: "",
+    initiatorPosition: "", initiatorName: "",
+    offers: [],   // {supplier,item,priceVat,priceNoVat,includeInMac}
+    suppliers: [], // {bin,name,contacts,item,response}
+    conclusionBody: "",
+    filename: ""
+  };
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+
+  // ---------- number parsing / formatting (KZ-style) ----------
+  function parseKzNumber(str){
+    if (str === null || str === undefined) return NaN;
+    var s = String(str).trim().replace(/[^\d.,\-]/g,"");
+    if (s === "") return NaN;
+    if (s.indexOf(",") !== -1 && s.indexOf(".") !== -1){
+      if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g,"").replace(",",".");
+      else s = s.replace(/,/g,"");
+    } else if (s.indexOf(",") !== -1){
+      var parts = s.split(",");
+      if (parts[parts.length-1].length === 2) s = parts.slice(0,-1).join("") + "." + parts[parts.length-1];
+      else s = s.replace(/,/g,"");
+    }
+    return parseFloat(s);
+  }
+  function formatKzNumber(n){
+    if (!isFinite(n)) return "";
+    var rounded = Math.round(n*100)/100;
+    var isInt = Math.abs(rounded - Math.round(rounded)) < 1e-9;
+    var fixed = isInt ? String(Math.round(rounded)) : rounded.toFixed(2).replace(".",",");
+    var parts = fixed.split(",");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return parts.join(",");
+  }
+
+  function computeMac(){
+    var included = state.offers.filter(function(o){ return o.includeInMac && isFinite(parseKzNumber(o.priceNoVat)) && parseKzNumber(o.priceNoVat) > 0; });
+    if (included.length === 0) return null;
+    var nums = included.map(function(o){ return parseKzNumber(o.priceNoVat); });
+    var sum = nums.reduce(function(a,b){ return a+b; }, 0);
+    var avg = sum / nums.length;
+    var minIdx = 0;
+    nums.forEach(function(n,i){ if (n < nums[minIdx]) minIdx = i; });
+    return {
+      avg: avg, avgFormatted: formatKzNumber(avg),
+      minPrice: nums[minIdx], minPriceFormatted: formatKzNumber(nums[minIdx]),
+      minSupplier: included[minIdx].supplier,
+      includedOffers: included
+    };
+  }
+
+  function buildConclusionDraft(){
+    var mac = computeMac();
+    if (!mac) return "";
+    var excluded = state.offers.filter(function(o){ return !o.includeInMac; });
+    var text = "Все поставщики предоставили товар, соответствующий требованиям технической спецификации.";
+    if (excluded.length){
+      var names = excluded.map(function(o){ return (o.item || o.supplier) + (o.priceNoVat ? " (" + o.priceNoVat + " \u20B8)" : ""); }).join(", ");
+      text += " В расчёт маркетинговой цены не включены: " + names + " — как не соответствующие оптимальному соотношению цены и характеристик.";
+    }
+    text += " Минимальная цена — у " + mac.minSupplier + " (" + mac.minPriceFormatted + " \u20B8 без НДС). Средняя маркетинговая цена — " + mac.avgFormatted + " \u20B8 без НДС. Закупка является обоснованной и необходимой.";
+    return text;
+  }
+
+  // ---------- Claude API extraction ----------
+  function readFileAsDataURL(file){
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){ resolve(r.result); };
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+  async function fileToBase64(file){
+    var dataUrl = await readFileAsDataURL(file);
+    return dataUrl.split(",")[1];
+  }
+  async function buildContentBlockForFile(file){
+    var type = file.type || "";
+    var name = (file.name || "").toLowerCase();
+    if (type === "application/pdf" || name.endsWith(".pdf")){
+      var data = await fileToBase64(file);
+      return { type: "document", source: { type: "base64", media_type: "application/pdf", data: data } };
+    }
+    if (type.indexOf("image/") === 0){
+      var data2 = await fileToBase64(file);
+      return { type: "image", source: { type: "base64", media_type: type, data: data2 } };
+    }
+    if (name.endsWith(".docx")){
+      if (typeof mammoth === "undefined") throw new Error("Чтение .docx недоступно — сохраните файл как PDF и загрузите снова.");
+      var arrayBuffer = await file.arrayBuffer();
+      var result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+      return { type: "text", text: "Текст документа:\n" + result.value };
+    }
+    throw new Error("Неподдерживаемый формат файла: " + (file.name || type));
+  }
+  async function callClaude(systemPrompt, userContent){
+    var res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1200,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userContent }]
+      })
+    });
+    var data = await res.json();
+    if (data.error) throw new Error(data.error.message || "Ошибка API");
+    var textBlocks = (data.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; });
+    var raw = textBlocks.join("\n").trim();
+    var clean = raw.replace(/^```json\s*/i,"").replace(/^```\s*/,"").replace(/```\s*$/,"").trim();
+    return JSON.parse(clean);
+  }
+  var OFFERS_SYSTEM = "Ты помощник для разбора коммерческих предложений (КП) поставщиков на русском/казахском языке. Отвечай ТОЛЬКО валидным JSON без пояснений и без markdown-разметки.";
+  var OFFERS_PROMPT = "Извлеки из этого коммерческого предложения данные о поставщике и предлагаемых товарах/услугах. " +
+    "Верни JSON строго такого вида: {\"supplier_name\": \"...\", \"offers\": [{\"item_name\": \"...\", \"price_with_vat\": \"...\", \"price_without_vat\": \"...\"}]}. " +
+    "Цены указывай числом как в документе (можно с пробелами как разделителями тысяч), без символа тенге. Если НДС не выделен отдельно — price_without_vat оставь пустой строкой. Если в документе несколько позиций товара — верни несколько объектов в offers.";
+  var TECH_SYSTEM = "Ты помощник для разбора технических спецификаций закупаемых товаров на русском языке. Отвечай ТОЛЬКО валидным JSON без пояснений и markdown-разметки.";
+  var TECH_PROMPT = "Извлеки из этой технической спецификации краткое описание товара и его характеристики. " +
+    "Верни JSON строго такого вида: {\"short_desc\": \"...\", \"purpose\": \"...\", \"material_req\": \"...\", \"temp_range\": \"...\", \"sizes\": \"...\", \"color\": \"...\", \"standard\": \"...\"}. " +
+    "Если какое-то поле не применимо к данному товару (например, температурный диапазон для канцелярии) — оставь его пустой строкой. Пиши по-русски, кратко, без вводных слов.";
+
+  async function extractOffersFromFile(file){
+    var block = await buildContentBlockForFile(file);
+    var content = [block, { type: "text", text: OFFERS_PROMPT }];
+    return await callClaude(OFFERS_SYSTEM, content);
+  }
+  async function extractTechFromFile(file){
+    var block = await buildContentBlockForFile(file);
+    var content = [block, { type: "text", text: TECH_PROMPT }];
+    return await callClaude(TECH_SYSTEM, content);
+  }
+
+  // ---------- docx generation (validated algorithm) ----------
+  function escapeXml(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function findRowStart(xml, idx){
+    var a = xml.lastIndexOf("<w:tr ", idx);
+    var b = xml.lastIndexOf("<w:tr>", idx);
+    return Math.max(a,b);
+  }
+  function extractRow(xml, token, marker){
+    var idx = xml.indexOf(token);
+    if (idx === -1) throw new Error("Не найден токен в шаблоне: " + token);
+    var trStart = findRowStart(xml, idx);
+    var endTag = "</w:tr>";
+    var trEnd = xml.indexOf(endTag, idx) + endTag.length;
+    var rowXml = xml.slice(trStart, trEnd);
+    var xmlOut = xml.slice(0, trStart) + marker + xml.slice(trEnd);
+    return { rowXml: rowXml, xml: xmlOut };
+  }
+  function fillRow(rowXml, data){
+    var out = rowXml;
+    Object.keys(data).forEach(function(k){
+      out = out.split("{{" + k + "}}").join(escapeXml(data[k]));
+    });
+    return out;
+  }
+
+  var TEMPLATE_B64 = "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";
+
+  async function generateDocx(){
+    var statusEl = document.getElementById("mz-gen-status");
+    function setStatus(msg, cls){ if (statusEl){ statusEl.textContent = msg; statusEl.className = "mz-status " + (cls||""); } }
+    try {
+      setStatus("Собираю документ…", "busy");
+      if (typeof JSZip === "undefined") throw new Error("Библиотека JSZip не загрузилась. Проверьте подключение к интернету и обновите страницу.");
+      var zip = await JSZip.loadAsync(TEMPLATE_B64, { base64: true });
+      var xml = await zip.file("word/document.xml").async("string");
+
+      var supRow, offerRow, macRow;
+      var r1 = extractRow(xml, "{{SUP_BIN}}", "%%SUP_ROWS%%"); supRow = r1.rowXml; xml = r1.xml;
+      var r2 = extractRow(xml, "{{OFFER_SUPPLIER}}", "%%OFFER_ROWS%%"); offerRow = r2.rowXml; xml = r2.xml;
+      var r3 = extractRow(xml, "{{MAC_NO}}", "%%MAC_ROWS%%"); macRow = r3.rowXml; xml = r3.xml;
+
+      var supRowsXml = state.suppliers.map(function(s){
+        return fillRow(supRow, {
+          SUP_BIN: s.bin || "", SUP_NAME: s.name || "", SUP_CONTACTS: s.contacts || "",
+          SUP_ITEM: s.item || state.truName || "", SUP_RESPONSE: s.response || "Не предоставлено"
+        });
+      }).join("");
+
+      var offerRowsXml = state.offers.map(function(o){
+        return fillRow(offerRow, {
+          OFFER_SUPPLIER: o.supplier || "", OFFER_ITEM: o.item || state.truName || "",
+          OFFER_PRICE_VAT: o.priceVat || "", OFFER_PRICE_NOVAT: o.priceNoVat || ""
+        });
+      }).join("");
+
+      var mac = computeMac();
+      var macUnitPriceStr = mac ? mac.avgFormatted : "";
+      var macRowsXml = (mac ? mac.includedOffers : []).map(function(o, i){
+        return fillRow(macRow, {
+          MAC_NO: String(i+1), MAC_SUPPLIER: o.supplier || "", MAC_ITEM: state.truName || o.item || "",
+          MAC_UNIT: state.quantityUnit || "шт.", MAC_PRICE_VAT: o.priceVat || "", MAC_PRICE_NOVAT: o.priceNoVat || "",
+          MAC_UNIT_PRICE: macUnitPriceStr
+        });
+      }).join("");
+
+      xml = xml.replace("%%SUP_ROWS%%", supRowsXml).replace("%%OFFER_ROWS%%", offerRowsXml).replace("%%MAC_ROWS%%", macRowsXml);
+
+      var scalars = {
+        FILIAL_DIRECTOR_POSITION: state.filialDirectorPosition,
+        FILIAL_DIRECTOR_NAME: state.filialDirectorName,
+        DIVISION_NAME: state.divisionName,
+        YEAR: state.year,
+        TRU_NAME_GENITIVE: state.truNameGenitive || state.truName,
+        TRU_NAME: state.truName,
+        TRU_CODE: state.truCode,
+        QUANTITY: state.quantity,
+        DELIVERY_PLACE: state.deliveryPlace,
+        TECH_SHORT_DESC: state.techShortDesc,
+        TECH_PURPOSE: state.techPurpose,
+        TECH_MATERIAL_REQ: state.techMaterialReq,
+        TECH_TEMP_RANGE: state.techTempRange,
+        TECH_SIZES: state.techSizes,
+        TECH_COLOR: state.techColor,
+        TECH_STANDARD: state.techStandard,
+        INITIATOR_POSITION: state.initiatorPosition,
+        INITIATOR_NAME: state.initiatorName,
+        CONCLUSION_BODY: state.conclusionBody || buildConclusionDraft()
+      };
+      Object.keys(scalars).forEach(function(k){
+        xml = xml.split("{{" + k + "}}").join(escapeXml(scalars[k]));
+      });
+
+      zip.file("word/document.xml", xml);
+      var blob = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = (state.filename || "marketing_zakl") + ".docx";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      setStatus("Готово — файл скачан.", "ok");
+    } catch (e){
+      console.error(e);
+      setStatus("Ошибка: " + e.message, "err");
+    }
+  }
+
+  // ---------- rendering ----------
+  var railEl = document.getElementById("mz-rail");
+  var contentEl = document.getElementById("mz-content");
+  var prevBtn = document.getElementById("mz-prev");
+  var nextBtn = document.getElementById("mz-next");
+
+  function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+  function updateStampPreview(){
+    document.getElementById("mz-stamp-director").textContent =
+      "Директор " + (state.filialDirectorPosition || "______") + " " + (state.filialDirectorName || "______");
+    document.getElementById("mz-stamp-division").textContent = "Объединение «" + (state.divisionName || "______") + "»";
+    document.getElementById("mz-stamp-date").textContent = "«___» __________ " + (state.year || "____") + " г.";
+  }
+
+  function renderRail(){
+    railEl.innerHTML = STEPS.map(function(s, i){
+      var cls = i === state.step ? "active" : (i < state.step ? "done" : "");
+      return '<button class="' + cls + '" onclick="MZ.goTo(' + i + ')"><span class="mz-num">' + (i+1) + '</span>' + esc(s.title) + '</button>' +
+        (i === 2 || i === 3 ? '<hr>' : '');
+    }).join("");
+  }
+
+  function fieldHtml(opts){
+    // opts: {label, key, hint, mono, placeholder, type}
+    var val = state[opts.key] || "";
+    var tag = opts.textarea ? "textarea" : "input";
+    var typeAttr = opts.textarea ? "" : ' type="text"';
+    var inner = opts.textarea
+      ? '<textarea class="' + (opts.mono?"mz-mono":"") + '" placeholder="' + esc(opts.placeholder||"") + '" oninput="MZ.setField(\'' + opts.key + '\',this.value)">' + esc(val) + '</textarea>'
+      : '<input' + typeAttr + ' class="' + (opts.mono?"mz-mono":"") + '" placeholder="' + esc(opts.placeholder||"") + '" value="' + esc(val) + '" oninput="MZ.setField(\'' + opts.key + '\',this.value)">';
+    return '<div class="mz-field"><label>' + esc(opts.label) + (opts.hint ? '<span class="mz-hint">' + esc(opts.hint) + '</span>' : '') + '</label>' + inner + '</div>';
+  }
+
+  function renderBasics(){
+    return '' +
+      '<h2>Реквизиты закупки</h2>' +
+      '<p class="mz-step-hint">Эти поля заполняются один раз на закупку и попадают в шапку и подпись документа.</p>' +
+      '<div class="mz-grid2">' +
+        fieldHtml({label:"Должность/филиал утверждающего", key:"filialDirectorPosition", placeholder:"Кызылординского ДЭСД"}) +
+        fieldHtml({label:"ФИО утверждающего директора", key:"filialDirectorName", placeholder:"Дукенбаев С.О"}) +
+        fieldHtml({label:"Объединение / дивизион", key:"divisionName", placeholder:"Дивизион \u201cСеть\u201d"}) +
+        fieldHtml({label:"Год", key:"year", placeholder:"2026"}) +
+        fieldHtml({label:"Должность инициатора", key:"initiatorPosition", placeholder:"Отдел БиОТ — ведущий инженер"}) +
+        fieldHtml({label:"ФИО инициатора", key:"initiatorName", placeholder:"Сәдуақас Ж.О."}) +
+      '</div>' +
+      '<hr style="border:none;border-top:1px solid var(--line);margin:18px 0;">' +
+      '<div class="mz-grid3">' +
+        fieldHtml({label:"Наименование ТРУ (именительный)", key:"truName", placeholder:"Фартук резиновый", hint:"как в разделе «Входные данные»"}) +
+        fieldHtml({label:"Наименование ТРУ (родительный)", key:"truNameGenitive", placeholder:"фартука резинового/прорезиненного", hint:"для заголовка «по закупке …»"}) +
+        fieldHtml({label:"Код ЕНС ТРУ", key:"truCode", mono:true, placeholder:"141932.350.000018"}) +
+      '</div>' +
+      '<div class="mz-grid3">' +
+        fieldHtml({label:"Количество", key:"quantity", placeholder:"20"}) +
+        fieldHtml({label:"Ед. измерения", key:"quantityUnit", placeholder:"шт"}) +
+        fieldHtml({label:"Место поставки", key:"deliveryPlace", placeholder:"г. Кызылорда, ул. ..."}) +
+      '</div>';
+  }
+
+  function renderTech(){
+    return '' +
+      '<h2>Техническая спецификация</h2>' +
+      '<p class="mz-step-hint">Заполните вручную или загрузите файл ТС — Claude извлечёт поля автоматически (можно поправить после).</p>' +
+      '<div class="mz-dropzone">' +
+        'Загрузить файл технической спецификации (PDF, изображение или .docx)' +
+        '<div><input type="file" id="mz-tech-file" accept=".pdf,.docx,image/*"></div>' +
+        '<div class="mz-status" id="mz-tech-status"></div>' +
+      '</div>' +
+      fieldHtml({label:"Краткое описание", key:"techShortDesc", textarea:true, placeholder:"Фартук прорезиненный для защиты от общих производственных загрязнений"}) +
+      '<div class="mz-grid2">' +
+        fieldHtml({label:"Назначение", key:"techPurpose", textarea:true}) +
+        fieldHtml({label:"Требования к материалу", key:"techMaterialReq", textarea:true}) +
+      '</div>' +
+      '<div class="mz-grid3">' +
+        fieldHtml({label:"Температурный диапазон", key:"techTempRange", placeholder:"–10°C … +50°C"}) +
+        fieldHtml({label:"Размеры", key:"techSizes", placeholder:"L, XL, XXL"}) +
+        fieldHtml({label:"Цвет", key:"techColor", placeholder:"тёмный"}) +
+      '</div>' +
+      fieldHtml({label:"Стандарт", key:"techStandard", placeholder:"ГОСТ 12.4.029-76"});
+  }
+
+  function offerRowHtml(o){
+    return '<tr class="' + (o.includeInMac ? "" : "excluded") + '">' +
+      '<td><input value="' + esc(o.supplier) + '" oninput="MZ.setOfferField(\'' + o.id + '\',\'supplier\',this.value)"></td>' +
+      '<td><input value="' + esc(o.item) + '" oninput="MZ.setOfferField(\'' + o.id + '\',\'item\',this.value)"></td>' +
+      '<td><input value="' + esc(o.priceVat) + '" oninput="MZ.setOfferField(\'' + o.id + '\',\'priceVat\',this.value)"></td>' +
+      '<td><input value="' + esc(o.priceNoVat) + '" oninput="MZ.setOfferField(\'' + o.id + '\',\'priceNoVat\',this.value)"></td>' +
+      '<td style="text-align:center"><input type="checkbox" ' + (o.includeInMac?"checked":"") + ' onchange="MZ.toggleOfferMac(\'' + o.id + '\',this.checked)"></td>' +
+      '<td><div class="mz-row-actions"><button class="mz-icon-btn" title="Удалить" onclick="MZ.removeOffer(\'' + o.id + '\')">✕</button></div></td>' +
+      '</tr>';
+  }
+
+  function renderOffers(){
+    var rows = state.offers.length
+      ? state.offers.map(offerRowHtml).join("")
+      : '<tr><td colspan="6" class="mz-empty">Пока нет предложений — загрузите КП или добавьте строку вручную.</td></tr>';
+    return '' +
+      '<h2>Коммерческие предложения поставщиков</h2>' +
+      '<p class="mz-step-hint">Загрузите файлы КП (PDF / фото / .docx) — цены и наименования извлекутся автоматически. Снимите галочку «в МАЦ», чтобы исключить позицию из расчёта средней цены (например, слишком дорогой аналог).</p>' +
+      '<div class="mz-dropzone">' +
+        'Загрузить одно или несколько коммерческих предложений' +
+        '<div><input type="file" id="mz-offers-file" accept=".pdf,.docx,image/*" multiple></div>' +
+        '<div class="mz-status" id="mz-offers-status"></div>' +
+      '</div>' +
+      '<table class="mz-table"><thead><tr>' +
+        '<th>Поставщик</th><th>Наименование товара</th><th>Цена с НДС</th><th>Цена без НДС</th><th>В МАЦ</th><th></th>' +
+      '</tr></thead><tbody id="mz-offers-tbody">' + rows + '</tbody></table>' +
+      '<button class="mz-btn mz-btn-outline mz-btn-sm" onclick="MZ.addOffer()">+ Добавить строку вручную</button>';
+  }
+
+  function mailingRowHtml(s){
+    var responses = ["КП предоставлено","Не предоставлено"];
+    var opts = responses.map(function(r){ return '<option value="' + esc(r) + '" ' + (s.response===r?"selected":"") + '>' + esc(r) + '</option>'; }).join("");
+    return '<tr>' +
+      '<td><input class="mz-mono" value="' + esc(s.bin) + '" oninput="MZ.setSupplierField(\'' + s.id + '\',\'bin\',this.value)"></td>' +
+      '<td><input value="' + esc(s.name) + '" oninput="MZ.setSupplierField(\'' + s.id + '\',\'name\',this.value)"></td>' +
+      '<td><input value="' + esc(s.contacts) + '" oninput="MZ.setSupplierField(\'' + s.id + '\',\'contacts\',this.value)"></td>' +
+      '<td><input value="' + esc(s.item) + '" oninput="MZ.setSupplierField(\'' + s.id + '\',\'item\',this.value)"></td>' +
+      '<td><select onchange="MZ.setSupplierField(\'' + s.id + '\',\'response\',this.value)">' + opts + '</select></td>' +
+      '<td><button class="mz-icon-btn" title="Удалить" onclick="MZ.removeSupplier(\'' + s.id + '\')">✕</button></td>' +
+      '</tr>';
+  }
+
+  function renderMailing(){
+    var rows = state.suppliers.length
+      ? state.suppliers.map(mailingRowHtml).join("")
+      : '<tr><td colspan="6" class="mz-empty">Список пуст — нажмите «Заполнить из предложений» или добавьте строку вручную.</td></tr>';
+    return '' +
+      '<h2>Список рассылки и ответы поставщиков</h2>' +
+      '<p class="mz-step-hint">Все, кому направлялся запрос на КП — включая тех, кто не ответил.</p>' +
+      '<div style="display:flex;gap:8px;margin-bottom:6px;">' +
+        '<button class="mz-btn mz-btn-outline mz-btn-sm" onclick="MZ.fillMailingFromOffers()">Заполнить из предложений</button>' +
+        '<button class="mz-btn mz-btn-outline mz-btn-sm" onclick="MZ.addSupplier()">+ Добавить строку</button>' +
+      '</div>' +
+      '<table class="mz-table"><thead><tr>' +
+        '<th>БИН/ИИН</th><th>Наименование</th><th>Контакты</th><th>Товар</th><th>Ответ</th><th></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function renderMac(){
+    var mac = computeMac();
+    var summary = mac
+      ? '<div class="mz-summary-grid">' +
+          '<div class="mz-summary-card"><div class="mz-sc-label">Минимальная цена</div><div class="mz-sc-value">' + esc(mac.minPriceFormatted) + ' \u20B8</div><div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">' + esc(mac.minSupplier) + '</div></div>' +
+          '<div class="mz-summary-card"><div class="mz-sc-label">Средняя (МАЦ), без НДС</div><div class="mz-sc-value">' + esc(mac.avgFormatted) + ' \u20B8</div></div>' +
+          '<div class="mz-summary-card"><div class="mz-sc-label">Учтено предложений</div><div class="mz-sc-value">' + mac.includedOffers.length + '</div></div>' +
+        '</div>'
+      : '<p class="mz-empty">Нет предложений с галочкой «В МАЦ» — вернитесь на шаг «Коммерческие предложения».</p>';
+    return '' +
+      '<h2>Маркетинговый анализ цены и заключение</h2>' +
+      '<p class="mz-step-hint">Средняя цена считается по позициям с галочкой «В МАЦ» на предыдущем шаге.</p>' +
+      summary +
+      '<div class="mz-field">' +
+        '<label>Текст раздела «Заключение и рекомендации»' +
+          '<span class="mz-hint">Черновик формируется автоматически из расчёта выше — при желании отредактируйте формулировки.</span>' +
+        '</label>' +
+        '<textarea id="mz-conclusion" oninput="MZ.setField(\'conclusionBody\', this.value)" style="min-height:110px">' + esc(state.conclusionBody) + '</textarea>' +
+        '<button class="mz-btn mz-btn-outline mz-btn-sm" style="margin-top:8px" onclick="MZ.refreshDraft()">Сформировать черновик заново</button>' +
+      '</div>';
+  }
+
+  function renderDone(){
+    var mac = computeMac();
+    return '' +
+      '<h2>Готово к скачиванию</h2>' +
+      '<p class="mz-step-hint">Проверьте имя файла и нажмите «Скачать .docx» — документ соберётся по образцу прямо в браузере.</p>' +
+      fieldHtml({label:"Имя файла (без расширения)", key:"filename", placeholder: "marketing_zakl_" + (state.truName||"tru").toLowerCase().replace(/[^a-zа-яё0-9]+/gi,"_") }) +
+      '<table class="mz-table" style="margin-top:10px">' +
+        '<tr><td>ТРУ</td><td>' + esc(state.truName || "—") + ', ' + esc(state.quantity||"—") + ' ' + esc(state.quantityUnit||"") + '</td></tr>' +
+        '<tr><td>Директор</td><td>' + esc(state.filialDirectorName || "—") + '</td></tr>' +
+        '<tr><td>Инициатор</td><td>' + esc(state.initiatorName || "—") + '</td></tr>' +
+        '<tr><td>Предложений в МАЦ</td><td>' + (mac ? mac.includedOffers.length : 0) + '</td></tr>' +
+        '<tr><td>Средняя цена</td><td>' + (mac ? mac.avgFormatted + " \u20B8" : "—") + '</td></tr>' +
+        '<tr><td>Поставщиков в рассылке</td><td>' + state.suppliers.length + '</td></tr>' +
+      '</table>' +
+      '<button class="mz-btn mz-btn-stamp" style="margin-top:14px" onclick="MZ.generate()">Скачать .docx</button>' +
+      '<div class="mz-status" id="mz-gen-status"></div>';
+  }
+
+  var RENDERERS = [renderBasics, renderTech, renderOffers, renderMailing, renderMac, renderDone];
+
+  function render(){
+    if (state.step === 4 && !state.conclusionBody) state.conclusionBody = buildConclusionDraft();
+    renderRail();
+    contentEl.innerHTML = RENDERERS[state.step]();
+    updateStampPreview();
+    prevBtn.disabled = state.step === 0;
+    nextBtn.textContent = state.step === STEPS.length - 1 ? "Готово" : "Далее →";
+    wireStepExtras();
+  }
+
+  function wireStepExtras(){
+    var techFile = document.getElementById("mz-tech-file");
+    if (techFile){
+      techFile.addEventListener("change", async function(){
+        if (!this.files || !this.files[0]) return;
+        var st = document.getElementById("mz-tech-status");
+        st.textContent = "Извлекаю данные…"; st.className = "mz-status busy";
+        try {
+          var data = await extractTechFromFile(this.files[0]);
+          state.techShortDesc = data.short_desc || state.techShortDesc;
+          state.techPurpose = data.purpose || state.techPurpose;
+          state.techMaterialReq = data.material_req || state.techMaterialReq;
+          state.techTempRange = data.temp_range || state.techTempRange;
+          state.techSizes = data.sizes || state.techSizes;
+          state.techColor = data.color || state.techColor;
+          state.techStandard = data.standard || state.techStandard;
+          render();
+        } catch(e){
+          console.error(e);
+          st.textContent = "Не удалось извлечь: " + e.message + ". Заполните поля вручную.";
+          st.className = "mz-status err";
+        }
+      });
+    }
+    var offersFile = document.getElementById("mz-offers-file");
+    if (offersFile){
+      offersFile.addEventListener("change", async function(){
+        var files = Array.prototype.slice.call(this.files || []);
+        if (!files.length) return;
+        var st = document.getElementById("mz-offers-status");
+        for (var i=0; i<files.length; i++){
+          st.textContent = "Извлекаю данные (" + (i+1) + "/" + files.length + ")…"; st.className = "mz-status busy";
+          try {
+            var data = await extractOffersFromFile(files[i]);
+            var supplierName = data.supplier_name || "";
+            (data.offers || []).forEach(function(o){
+              state.offers.push({
+                id: uid(), supplier: supplierName, item: o.item_name || state.truName || "",
+                priceVat: o.price_with_vat || "", priceNoVat: o.price_without_vat || "",
+                includeInMac: true
+              });
+            });
+          } catch(e){
+            console.error(e);
+            st.textContent = "Ошибка при разборе файла «" + files[i].name + "»: " + e.message;
+            st.className = "mz-status err";
+          }
+        }
+        st.textContent = "Готово."; st.className = "mz-status ok";
+        render();
+      });
+    }
+  }
+
+  window.MZ = {
+    goTo: function(i){ state.step = i; render(); },
+    setField: function(key, value){
+      state[key] = value;
+      if (key === "filialDirectorPosition" || key === "filialDirectorName" || key === "divisionName" || key === "year") updateStampPreview();
+    },
+    addOffer: function(){
+      state.offers.push({ id: uid(), supplier: "", item: state.truName || "", priceVat: "", priceNoVat: "", includeInMac: true });
+      render();
+    },
+    removeOffer: function(id){ state.offers = state.offers.filter(function(o){ return o.id !== id; }); render(); },
+    setOfferField: function(id, field, value){
+      var o = state.offers.find(function(o){ return o.id === id; });
+      if (o) o[field] = value;
+    },
+    toggleOfferMac: function(id, checked){
+      var o = state.offers.find(function(o){ return o.id === id; });
+      if (o) o.includeInMac = checked;
+      render();
+    },
+    addSupplier: function(){
+      state.suppliers.push({ id: uid(), bin:"", name:"", contacts:"", item: state.truName || "", response: "Не предоставлено" });
+      render();
+    },
+    removeSupplier: function(id){ state.suppliers = state.suppliers.filter(function(s){ return s.id !== id; }); render(); },
+    setSupplierField: function(id, field, value){
+      var s = state.suppliers.find(function(s){ return s.id === id; });
+      if (s) s[field] = value;
+    },
+    fillMailingFromOffers: function(){
+      var seen = {};
+      state.suppliers.forEach(function(s){ seen[s.name] = true; });
+      state.offers.forEach(function(o){
+        if (o.supplier && !seen[o.supplier]){
+          seen[o.supplier] = true;
+          state.suppliers.push({ id: uid(), bin:"", name:o.supplier, contacts:"", item: state.truName || o.item || "", response: "КП предоставлено" });
+        }
+      });
+      render();
+    },
+    refreshDraft: function(){ state.conclusionBody = buildConclusionDraft(); render(); },
+    generate: function(){ generateDocx(); }
+  };
+
+  prevBtn.addEventListener("click", function(){ if (state.step > 0){ state.step--; render(); } });
+  nextBtn.addEventListener("click", function(){ if (state.step < STEPS.length - 1){ state.step++; render(); } });
+
+  render();
+})();
+</script>
